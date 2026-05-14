@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Kapitel 5 Gesundheit – Fiszki & Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF8F3;
+    --card: #FFFFFF;
+    --accent: #D4501A;
+    --accent-light: #FAEAE2;
+    --accent-mid: #E8783A;
+    --text: #1A1410;
+    --text-muted: #7A6A5F;
+    --text-faint: #B8A898;
+    --border: rgba(30,20,10,0.10);
+    --border-strong: rgba(30,20,10,0.20);
+    --green: #2D7A3A;
+    --green-bg: #EAF5EC;
+    --green-border: #7DC98B;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --red-border: #E87A7A;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: 0 0 2rem; }
+
+  header { padding: 1.2rem 1.2rem 0.8rem; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+  .header-badge { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 3px 10px; border-radius: 20px; }
+  .header-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text); }
+
+  .mode-tabs { display: flex; gap: 6px; background: rgba(0,0,0,0.05); border-radius: 12px; padding: 4px; }
+  .mode-tab { flex: 1; padding: 9px; border: none; background: transparent; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.18s; }
+  .mode-tab.active { background: white; color: var(--text); box-shadow: 0 1px 6px rgba(0,0,0,0.12); }
+
+  .cat-scroll { display: flex; gap: 8px; padding: 1rem 1.2rem; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-btn { flex-shrink: 0; padding: 7px 16px; border: 1px solid var(--border-strong); border-radius: 20px; background: var(--card); font-size: 13px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .cat-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .content { flex: 1; padding: 0 1.2rem; }
+
+  /* FISZKI */
+  #flash-view { display: flex; flex-direction: column; gap: 1rem; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 0.2rem; }
+  .progress-bar { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+  .progress-label { font-size: 13px; color: var(--text-muted); min-width: 48px; text-align: right; }
+
+  .flashcard { min-height: 220px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1.5rem; text-align: center; position: relative; transition: transform 0.15s, box-shadow 0.15s; active: transform 0.08s; user-select: none; }
+  .flashcard:active { transform: scale(0.98); }
+  .fc-lang { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 1rem; }
+  .fc-word { font-family: 'DM Serif Display', serif; font-size: 26px; line-height: 1.3; color: var(--text); }
+  .fc-de { font-family: 'DM Serif Display', serif; font-size: 22px; line-height: 1.4; color: var(--accent); }
+  .fc-flip-hint { margin-top: 1.2rem; font-size: 12px; color: var(--text-faint); display: flex; align-items: center; gap: 5px; }
+  .tap-icon { width: 16px; height: 16px; opacity: 0.5; }
+
+  .fc-nav { display: flex; align-items: center; gap: 10px; }
+  .nav-btn { flex: 1; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--card); font-size: 15px; color: var(--text); cursor: pointer; font-weight: 500; transition: background 0.12s; }
+  .nav-btn:active { background: var(--accent-light); }
+  .nav-center { font-size: 13px; color: var(--text-muted); min-width: 60px; text-align: center; }
+
+  .shuffle-btn { width: 100%; padding: 12px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); background: transparent; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+
+  /* QUIZ */
+  #quiz-view { display: flex; flex-direction: column; gap: 1rem; }
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; }
+  .quiz-counter { font-size: 13px; color: var(--text-muted); }
+  .quiz-score-badge { font-size: 13px; font-weight: 600; color: var(--accent); background: var(--accent-light); padding: 4px 12px; border-radius: 20px; }
+
+  .quiz-progress-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .quiz-progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.4s ease; }
+
+  .quiz-question { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); }
+  .quiz-q-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 0.7rem; }
+  .quiz-q-word { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--text); line-height: 1.3; }
+
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--card); font-size: 15px; color: var(--text); cursor: pointer; text-align: left; line-height: 1.4; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+  .quiz-opt:active:not(.locked) { background: var(--accent-light); border-color: var(--accent); }
+  .quiz-opt.correct { background: var(--green-bg) !important; border-color: var(--green-border) !important; color: var(--green) !important; font-weight: 500; }
+  .quiz-opt.wrong { background: var(--red-bg) !important; border-color: var(--red-border) !important; color: var(--red) !important; }
+  .quiz-opt.locked { cursor: default; pointer-events: none; }
+
+  .quiz-next-btn { width: 100%; padding: 16px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: white; font-size: 16px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; display: none; }
+  .quiz-next-btn:active { opacity: 0.85; }
+
+  /* WYNIK */
+  .result-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2.5rem 1.5rem; text-align: center; box-shadow: var(--shadow); }
+  .result-emoji { font-size: 48px; margin-bottom: 1rem; }
+  .result-score { font-family: 'DM Serif Display', serif; font-size: 52px; color: var(--accent); line-height: 1; }
+  .result-total { font-size: 18px; color: var(--text-muted); margin-bottom: 0.5rem; }
+  .result-msg { font-size: 15px; color: var(--text-muted); margin-bottom: 2rem; line-height: 1.5; }
+  .result-restart { width: 100%; padding: 15px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: white; font-size: 16px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-top">
+      <span class="header-badge">Kapitel 5</span>
+      <span class="header-title">Gesundheit</span>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="switchMode('flash')">📇 Fiszki</button>
+      <button class="mode-tab" onclick="switchMode('quiz')">🎯 Quiz</button>
+    </div>
+  </header>
+
+  <div class="cat-scroll">
+    <button class="cat-btn active" onclick="setCat(0)">Dolegliwości i choroby</button>
+    <button class="cat-btn" onclick="setCat(1)">U lekarza</button>
+    <button class="cat-btn" onclick="setCat(2)">Lekarstwa</button>
+    <button class="cat-btn" onclick="setCat(3)">Wszystkie</button>
+  </div>
+
+  <div class="content">
+    <!-- FISZKI -->
+    <div id="flash-view">
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="fc-prog"></div></div>
+        <div class="progress-label" id="fc-count">1 / 19</div>
+      </div>
+      <div class="flashcard" id="fc" onclick="flipCard()">
+        <div id="fc-front">
+          <div class="fc-lang">po polsku</div>
+          <div class="fc-word" id="fc-pl"></div>
+          <div class="fc-flip-hint">
+            <svg class="tap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            dotknij, żeby zobaczyć po niemiecku
+          </div>
+        </div>
+        <div id="fc-back" class="hidden">
+          <div class="fc-lang">po niemiecku</div>
+          <div class="fc-de" id="fc-de"></div>
+        </div>
+      </div>
+      <div class="fc-nav">
+        <button class="nav-btn" onclick="prevCard()">← Poprzednia</button>
+        <span class="nav-center" id="fc-nav-label"></span>
+        <button class="nav-btn" onclick="nextCard()">Następna →</button>
+      </div>
+      <button class="shuffle-btn" onclick="shuffleCards()">🔀 Losuj kolejność</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz-view" class="hidden">
+      <div class="quiz-header">
+        <span class="quiz-counter" id="q-counter">Pytanie 1 z 19</span>
+        <span class="quiz-score-badge" id="q-score-badge">0 pkt</span>
+      </div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-prog"></div></div>
+
+      <div class="quiz-question">
+        <div class="quiz-q-label">Jak powiedzieć po niemiecku?</div>
+        <div class="quiz-q-word" id="q-word">—</div>
+      </div>
+
+      <div class="quiz-opts" id="q-opts"></div>
+      <button class="quiz-next-btn" id="q-next" onclick="nextQuestion()">Następne pytanie →</button>
+
+      <!-- wynik -->
+      <div class="result-card hidden" id="q-result">
+        <div class="result-emoji" id="q-emoji">🎉</div>
+        <div class="result-score" id="q-final">0</div>
+        <div class="result-total" id="q-total">z 0 pytań</div>
+        <div class="result-msg" id="q-msg"></div>
+        <button class="result-restart" onclick="startQuiz()">Zagraj jeszcze raz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  0: [
+    {pl:"bóle brzucha", de:"die Bauchschmerzen"},
+    {pl:"przeziębienie", de:"die Erkältung"},
+    {pl:"gorączka", de:"das Fieber"},
+    {pl:"grypa", de:"die Grippe"},
+    {pl:"kaszel", de:"der Husten"},
+    {pl:"bóle głowy", de:"die Kopfschmerzen"},
+    {pl:"katar", de:"der Schnupfen"},
+    {pl:"odpoczywać", de:"sich erholen"},
+    {pl:"przeziębić się", de:"sich erkälten"},
+    {pl:"czuć się (źle)", de:"sich fühlen"},
+    {pl:"boleć", de:"wehtun"},
+    {pl:"iść do apteki", de:"in die Apotheke gehen"},
+    {pl:"jechać do lekarza", de:"zum Arzt fahren"},
+    {pl:"skręcić nogę", de:"mit dem Fuß umknicken"},
+    {pl:"zażywać lekarstwa", de:"Medikamente einnehmen"},
+    {pl:"spaść z krzesła", de:"vom Stuhl fallen"},
+    {pl:"Przykro mi.", de:"Es tut mir leid."},
+    {pl:"Szybkiego powrotu do zdrowia!", de:"Gute Besserung!"},
+    {pl:"Szkoda!", de:"Das ist ja schade!"},
+  ],
+  1: [
+    {pl:"antybiotyk", de:"das Antibiotikum"},
+    {pl:"lekarz", de:"der Arzt"},
+    {pl:"zwolnienie lekarskie", de:"das Attest"},
+    {pl:"diagnoza", de:"die Diagnose"},
+    {pl:"usprawiedliwienie", de:"die Entschuldigung"},
+    {pl:"karta zdrowia", de:"die Gesundheitskarte"},
+    {pl:"zapalenie gardła", de:"die Halsentzündung"},
+    {pl:"bóle gardła", de:"die Halsschmerzen"},
+    {pl:"lekarz rodzinny", de:"der Hausarzt"},
+    {pl:"gabinet lekarski", de:"die Praxis"},
+    {pl:"recepta", de:"das Rezept"},
+    {pl:"syrop", de:"der Sirup"},
+    {pl:"godziny przyjęć", de:"die Sprechstunde"},
+    {pl:"tabletka", de:"die Tablette"},
+    {pl:"termin (wizyta)", de:"der Termin"},
+    {pl:"rozbierać się", de:"sich freimachen"},
+    {pl:"badać (pacjenta)", de:"untersuchen"},
+    {pl:"przepisywać receptę", de:"verschreiben"},
+    {pl:"zwolnienie do szkoły", de:"ein Attest für die Schule"},
+    {pl:"przyjść do kontroli", de:"zur Kontrolle kommen"},
+    {pl:"przyjść na wizytę", de:"in die Sprechstunde kommen"},
+    {pl:"umówić termin", de:"einen Termin ausmachen"},
+  ],
+  2: [
+    {pl:"saszetka z lekiem", de:"der Beutel"},
+    {pl:"lekarstwo", de:"das Medikament"},
+    {pl:"krople do nosa", de:"die Nasentropfen"},
+    {pl:"proszek (lek)", de:"das Pulver"},
+    {pl:"tabletka przeciwbólowa", de:"die Schmerztablette"},
+    {pl:"kropla", de:"der Tropfen"},
+    {pl:"rozpuszczać", de:"auflösen"},
+    {pl:"dawkować", de:"dosieren"},
+    {pl:"ssać (tabletkę)", de:"lutschen"},
+    {pl:"połykać", de:"schlucken"},
+    {pl:"bez recepty", de:"rezeptfrei"},
+    {pl:"raz", de:"einmal"},
+    {pl:"trzy razy dziennie", de:"dreimal täglich"},
+    {pl:"co cztery godziny", de:"alle vier Stunden"},
+    {pl:"przed jedzeniem", de:"vor dem Essen"},
+    {pl:"po jedzeniu", de:"nach dem Essen"},
+    {pl:"tabletki na grypę", de:"Tabletten gegen Grippe"},
+  ]
+};
+
+function getCards(c) {
+  if (c === 3) return [...DATA[0], ...DATA[1], ...DATA[2]];
+  return [...DATA[c]];
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let mode = 'flash', cat = 0;
+let cards = [], idx = 0, flipped = false;
+let qCards = [], qIdx = 0, qScore = 0;
+
+// ---- FISZKI ----
+function initFlash() {
+  cards = getCards(cat);
+  idx = 0; flipped = false;
+  renderCard();
+}
+
+function renderCard() {
+  const c = cards[idx];
+  document.getElementById('fc-pl').textContent = c.pl;
+  document.getElementById('fc-de').textContent = c.de;
+  document.getElementById('fc-front').classList.remove('hidden');
+  document.getElementById('fc-back').classList.add('hidden');
+  flipped = false;
+  const total = cards.length;
+  document.getElementById('fc-count').textContent = (idx+1) + ' / ' + total;
+  document.getElementById('fc-nav-label').textContent = '';
+  document.getElementById('fc-prog').style.width = ((idx+1)/total*100) + '%';
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('fc-front').classList.toggle('hidden', flipped);
+  document.getElementById('fc-back').classList.toggle('hidden', !flipped);
+}
+
+function nextCard() { idx = (idx + 1) % cards.length; renderCard(); }
+function prevCard() { idx = (idx - 1 + cards.length) % cards.length; renderCard(); }
+function shuffleCards() { cards = shuffle(cards); idx = 0; renderCard(); }
+
+// ---- QUIZ ----
+function startQuiz() {
+  qCards = shuffle(getCards(cat));
+  qIdx = 0; qScore = 0;
+  document.getElementById('q-result').classList.add('hidden');
+  document.getElementById('q-opts').classList.remove('hidden');
+  document.getElementById('q-next').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const total = qCards.length;
+  document.getElementById('q-counter').textContent = 'Pytanie ' + (qIdx+1) + ' z ' + total;
+  document.getElementById('q-score-badge').textContent = qScore + ' pkt';
+  document.getElementById('q-prog').style.width = (qIdx/total*100) + '%';
+
+  const c = qCards[qIdx];
+  document.getElementById('q-word').textContent = c.pl;
+  document.getElementById('q-next').style.display = 'none';
+
+  const pool = shuffle(getCards(cat).filter(x => x !== c));
+  let opts = [c];
+  for (let i = 0; i < 3 && i < pool.length; i++) opts.push(pool[i]);
+  opts = shuffle(opts);
+
+  const container = document.getElementById('q-opts');
+  container.innerHTML = '';
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = o.de;
+    btn.addEventListener('click', () => selectOpt(btn, o === c, c));
+    container.appendChild(btn);
+  });
+}
+
+function selectOpt(btn, isCorrect, correct) {
+  // zablokuj wszystkie
+  document.querySelectorAll('.quiz-opt').forEach(b => b.classList.add('locked'));
+  if (isCorrect) {
+    btn.classList.add('correct');
+    qScore++;
+  } else {
+    btn.classList.add('wrong');
+    // podświetl poprawną
+    document.querySelectorAll('.quiz-opt').forEach(b => {
+      if (b.textContent === correct.de) b.classList.add('correct');
+    });
+  }
+  document.getElementById('q-next').style.display = 'block';
+  document.getElementById('q-score-badge').textContent = qScore + ' pkt';
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx >= qCards.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('q-opts').classList.add('hidden');
+  document.getElementById('q-next').style.display = 'none';
+  const total = qCards.length;
+  const pct = Math.round(qScore / total * 100);
+  document.getElementById('q-final').textContent = qScore;
+  document.getElementById('q-total').textContent = 'z ' + total + ' pytań (' + pct + '%)';
+  let emoji, msg;
+  if (pct === 100) { emoji = '🏆'; msg = 'Perfekcyjnie! Wszystkie słówka opanowane!'; }
+  else if (pct >= 80) { emoji = '🎉'; msg = 'Świetny wynik! Jeszcze trochę i będzie ideał.'; }
+  else if (pct >= 60) { emoji = '👍'; msg = 'Nieźle! Warto powtórzyć słabsze słówka.'; }
+  else { emoji = '💪'; msg = 'Trzeba poćwiczyć! Spróbuj najpierw z fiszkami.'; }
+  document.getElementById('q-emoji').textContent = emoji;
+  document.getElementById('q-msg').textContent = msg;
+  document.getElementById('q-result').classList.remove('hidden');
+  document.getElementById('q-counter').textContent = 'Wynik końcowy';
+  document.getElementById('q-prog').style.width = '100%';
+}
+
+// ---- SWITCHING ----
+function setCat(c) {
+  cat = c;
+  document.querySelectorAll('.cat-btn').forEach((el, i) => el.classList.toggle('active', i === c));
+  if (mode === 'flash') initFlash(); else startQuiz();
+}
+
+function switchMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-tab').forEach((el, i) => el.classList.toggle('active', (i===0&&m==='flash')||(i===1&&m==='quiz')));
+  document.getElementById('flash-view').classList.toggle('hidden', m !== 'flash');
+  document.getElementById('quiz-view').classList.toggle('hidden', m !== 'quiz');
+  if (m === 'flash') initFlash(); else startQuiz();
+}
+
+initFlash();
+</script>
+</body>
+</html>
